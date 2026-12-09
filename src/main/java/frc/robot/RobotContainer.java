@@ -66,41 +66,16 @@ import org.wpilib.command2.WaitCommand;
 import org.wpilib.command2.WaitUntilCommand;
 import org.wpilib.command2.button.CommandXboxController;
 import org.wpilib.command2.button.Trigger;
-import frc.robot.Commands.AimAtHub;
-import frc.robot.Commands.AimAtLocation;
-import frc.robot.Commands.AimHood;
-import frc.robot.Commands.AimRobot;
 import org.wpilib.command2.SelectCommand;
-import frc.robot.Commands.CollectFuel;
 import frc.robot.Commands.Drive;
 import frc.robot.Commands.DriveConstantSpeed;
-import frc.robot.Commands.Expand;
-import frc.robot.Commands.Outtake;
-import frc.robot.Commands.OverBump;
-import frc.robot.Commands.PassCommandDeprecated;
-import frc.robot.Commands.FeedShooter;
-import frc.robot.Commands.PulseIntake;
-import frc.robot.Commands.FeedShooterAntiHopperStall;
-import frc.robot.Commands.LightsCommand;
-import frc.robot.Commands.LockYAxisForCrossing;
-import frc.robot.Commands.MoveIntakeUp;
-import frc.robot.Commands.Outtake;
-import frc.robot.Commands.RunIntake;
-import frc.robot.Commands.RunShooterVelocity;
-import frc.robot.Commands.AimAtLocation.Location;
 import frc.robot.settings.Constants.IndexerConstants;
 import frc.robot.settings.Constants.ShooterConstants;
 import frc.robot.settings.LightsEnums;
 import frc.robot.settings.OdometryUpdatingState;
 import frc.robot.subsystems.DrivetrainSubsystem;
-import frc.robot.subsystems.Hopper;
-import frc.robot.subsystems.Indexer;
-import frc.robot.subsystems.Intake;
-import frc.robot.subsystems.Lights;
 import frc.robot.subsystems.Limelight;
 import frc.robot.subsystems.Quest;
-import frc.robot.subsystems.RobotState;
-import frc.robot.subsystems.Shooter;
 import gg.questnav.questnav.QuestNav;
 
 /**
@@ -116,12 +91,7 @@ public class RobotContainer {
   // The robot's subsystems and commands are defined here...
 
   private DrivetrainSubsystem drivetrain;
-  private Shooter shooter;
-  private Intake intake;
-  private Indexer indexer;
-  private Hopper hopper;
   private Limelight limelight;
-  private Lights lights;
   private Quest quest;
   private Drive defaultDriveCommand;
   private Selectable<Command> autoChooser;
@@ -129,9 +99,6 @@ public class RobotContainer {
   private final XboxController driveController;
   private final XboxController operatorController;
   private Timer autoTimer;
-
-  private AimAtHub aimAtHub;
-  private AimHood aimHood;
 
   DoubleSupplier ControllerForwardAxisSupplier;
   DoubleSupplier ControllerSidewaysAxisSupplier;
@@ -199,41 +166,7 @@ public class RobotContainer {
     ControllerSidewaysAxisSupplier = () -> getSpeedMultiplier() * modifyAxis(-driveController.getRawAxis(X_AXIS), 0);
     ControllerForwardAxisSupplier = () -> getSpeedMultiplier() * modifyAxis(-driveController.getRawAxis(Y_AXIS), 0);
     ControllerZAxisSupplier = () -> getSpeedMultiplier() * modifyAxis(-driveController.getRawAxis(Z_AXIS), 0);
-    ZeroGyroSup = driveController::getStartButton;
-    AutoAimSupplier = () -> driveController.getLeftTriggerAxis() >= 0.5;
-    AutoIntakeSup = driveController::getXButton;
     DrivetrainXPositionSup = () -> driveController.getAButton();
-
-
-    //Shooter controls
-    IndexerSup = ()-> driveController.getRightTriggerAxis() > 0.5;
-    ForceHoodDownSupplier = operatorController::getBackButton;
-
-    HoodUpSupplier = () -> operatorController.getPOV() == 0;
-    HoodDownSupplier = () -> operatorController.getRightTriggerAxis() > 0.5;
-    ShooterOnSup = ()-> operatorController.getPOV() == 90;
-    ShooterOffSup = ()-> operatorController.getPOV() == 270;
-    ManualHubShotSup = operatorController::getYButton;
-    ManualTowerShotSup = operatorController::getAButton;
-    ManualLeftTrenchShotSup = operatorController::getXButton;
-    ManualRightTrenchShotSup = operatorController::getBButton;
-    ManualLeftCornerShotSup = operatorController::getLeftBumperButton;
-    ManualRightCornerShotSup = operatorController::getRightBumperButton;
-
-    //Shooting Command is Right Trigger on drive controller. 
-
-    //intake controls
-    RetractIntakeSup = operatorController::getLeftStickButton;
-    DeployIntakeSup = operatorController::getRightStickButton;
-    IntakeWheelSup = driveController::getLeftBumperButton;
-    IntakeBackwardsSup = driveController::getRightBumperButton;
-    PulseIntakeSup = ()->operatorController.getPOV() > 134 && operatorController.getPOV() < 226;
-    IntakeBackwardsSup = driveController::getRightBumperButton;
-    AgitateFuelSup = ()->operatorController.getLeftTriggerAxis() > 0.5;
-
-    //hopper controls
-    HopperWheelsForwardSup = ()-> false;//operatorController.getPOV() == 270;
-    HopperWheelsBackwardSup = ()-> false;//operatorController.getPOV() == 180;
 
     //Trench Controls
     TrenchAllignSup = driveController::getLeftStickButton; //NOT FINAL THIS IS BATCRAP INSANE
